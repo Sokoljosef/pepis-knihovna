@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gold Clicker</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0f0f1a;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #ffd700;
+      text-shadow: 0 0 14px rgba(255, 215, 0, 0.5);
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    /* ── Gold counter ── */
+    #stats {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    #gold-count {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #ffd700;
+      text-shadow: 0 0 18px rgba(255, 215, 0, 0.55);
+      line-height: 1.1;
+    }
+
+    #gold-label {
+      font-size: 1rem;
+      color: #b8a040;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    #gps-display {
+      font-size: 0.95rem;
+      color: #888;
+      margin-top: 6px;
+    }
+
+    #gps-display span {
+      color: #c8a830;
+    }
+
+    /* ── Click button ── */
+    #click-btn {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 38%, #ffe14d, #e08b00);
+      border: 4px solid #ffdf50;
+      cursor: pointer;
+      font-size: 3.4rem;
+      box-shadow:
+        0 0 24px rgba(255, 215, 0, 0.35),
+        0 6px 18px rgba(0, 0, 0, 0.6);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 32px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+    }
+
+    #click-btn:hover {
+      box-shadow:
+        0 0 32px rgba(255, 215, 0, 0.5),
+        0 6px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    #click-btn:active {
+      transform: scale(0.90);
+      box-shadow:
+        0 0 12px rgba(255, 215, 0, 0.25),
+        0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ── Shop ── */
+    #shop {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    #shop-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffd700;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #2a2a3e;
+    }
+
+    .upgrade-card {
+      background: #16213e;
+      border: 1px solid #252545;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .upgrade-card.affordable {
+      border-color: #4a4a20;
+    }
+
+    .upgrade-icon {
+      font-size: 2.4rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .upgrade-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upgrade-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f0c840;
+    }
+
+    .upgrade-desc {
+      font-size: 0.82rem;
+      color: #777;
+      margin-top: 2px;
+    }
+
+    .upgrade-meta {
+      display: flex;
+      gap: 14px;
+      margin-top: 7px;
+      font-size: 0.83rem;
+      flex-wrap: wrap;
+    }
+
+    .upgrade-cost {
+      color: #ffd700;
+    }
+
+    .upgrade-cost.cant-afford {
+      color: #666;
+    }
+
+    .upgrade-owned {
+      color: #5a7a8a;
+    }
+
+    .buy-btn {
+      flex-shrink: 0;
+      padding: 10px 20px;
+      min-width: 68px;
+      background: linear-gradient(135deg, #ffd700, #d07000);
+      border: none;
+      border-radius: 10px;
+      color: #1a1000;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.08s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .buy-btn:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .buy-btn:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .buy-btn:disabled {
+      background: #252535;
+      color: #404055;
+      cursor: not-allowed;
+    }
+
+    /* ── Float-up feedback ── */
+    .float-text {
+      position: fixed;
+      pointer-events: none;
+      color: #ffd700;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.9);
+      z-index: 1000;
+      animation: floatUp 0.75s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translateY(0) scale(1);    }
+      100% { opacity: 0; transform: translateY(-70px) scale(0.7); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 380px) {
+      #gold-count   { font-size: 2.3rem; }
+      #click-btn    { width: 130px; height: 130px; font-size: 2.8rem; }
+      .upgrade-icon { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>⚔️ Gold Clicker</h1>
+
+<div id="stats">
+  <div id="gold-count">0</div>
+  <div id="gold-label">Gold</div>
+  <div id="gps-display"><span id="gps-value">0</span> Gold / sec</div>
+</div>
+
+<button id="click-btn" aria-label="Click to earn gold">💰</button>
+
+<section id="shop">
+  <div id="shop-header">🏪 Shop</div>
+  <div id="upgrades-container"></div>
+</section>
+
+<script>
+  // ── Upgrade definitions ──────────────────────────────────────────
+  const UPGRADES = [
+    { id: 'pickaxe', name: 'Pickaxe', icon: '⛏️',  desc: 'A trusty pickaxe. Earns +1 Gold/sec.',    baseCost: 10,   perSec: 1   },
+    { id: 'mine',    name: 'Mine',    icon: '🏔️',  desc: 'An entire mine operation. +10 Gold/sec.',  baseCost: 100,  perSec: 10  },
+    { id: 'dragon',  name: 'Dragon',  icon: '🐉',  desc: 'A gold-hoarding dragon. +100 Gold/sec.',   baseCost: 1000, perSec: 100 },
+  ];
+
+  const SAVE_KEY    = 'goldClicker_v1';
+  const TICK_MS     = 100;
+  const SAVE_EVERY  = 5000;
+
+  // ── State ────────────────────────────────────────────────────────
+  let gold = 0;
+  const owned = { pickaxe: 0, mine: 0, dragon: 0 };
+
+  // ── Derived helpers ──────────────────────────────────────────────
+  function upgradeCost(upg) {
+    return Math.floor(upg.baseCost * Math.pow(1.5, owned[upg.id]));
+  }
+
+  function totalGPS() {
+    return UPGRADES.reduce((sum, u) => sum + u.perSec * owned[u.id], 0);
+  }
+
+  // ── Persistence ──────────────────────────────────────────────────
+  function saveGame() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ gold, owned }));
+    } catch (_) {}
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      gold = Number(s.gold) || 0;
+      for (const id of Object.keys(owned)) {
+        if (typeof s.owned?.[id] === 'number') owned[id] = s.owned[id];
+      }
+    } catch (_) {}
+  }
+
+  // ── Number formatting ────────────────────────────────────────────
+  function fmt(n) {
+    n = Math.floor(n);
+    if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
+    if (n >= 1e9)  return (n / 1e9).toFixed(2)  + 'B';
+    if (n >= 1e6)  return (n / 1e6).toFixed(2)  + 'M';
+    if (n >= 1e3)  return (n / 1e3).toFixed(2)  + 'K';
+    return n.toString();
+  }
+
+  // ── Build shop (once) ────────────────────────────────────────────
+  function buildShop() {
+    const container = document.getElementById('upgrades-container');
+    container.innerHTML = '';
+    for (const upg of UPGRADES) {
+      const card = document.createElement('div');
+      card.className = 'upgrade-card';
+      card.id = 'card-' + upg.id;
+      card.innerHTML = `
+        <div class="upgrade-icon">${upg.icon}</div>
+        <div class="upgrade-info">
+          <div class="upgrade-name">${upg.name}</div>
+          <div class="upgrade-desc">${upg.desc}</div>
+          <div class="upgrade-meta">
+            <span class="upgrade-cost" id="cost-${upg.id}"></span>
+            <span class="upgrade-owned" id="owned-${upg.id}"></span>
+          </div>
+        </div>
+        <button class="buy-btn" id="buy-${upg.id}">Buy</button>
+      `;
+      container.appendChild(card);
+
+      document.getElementById('buy-' + upg.id)
+        .addEventListener('click', () => buyUpgrade(upg.id));
+    }
+  }
+
+  // ── Render loop ──────────────────────────────────────────────────
+  function render() {
+    document.getElementById('gold-count').textContent = fmt(gold);
+    const gps = totalGPS();
+    document.getElementById('gps-value').textContent = fmt(gps);
+
+    for (const upg of UPGRADES) {
+      const cost       = upgradeCost(upg);
+      const canAfford  = gold >= cost;
+      const card       = document.getElementById('card-' + upg.id);
+      const costEl     = document.getElementById('cost-' + upg.id);
+      const ownedEl    = document.getElementById('owned-' + upg.id);
+      const buyBtn     = document.getElementById('buy-'  + upg.id);
+
+      costEl.textContent   = '💰 ' + fmt(cost);
+      costEl.className     = 'upgrade-cost' + (canAfford ? '' : ' cant-afford');
+      ownedEl.textContent  = 'Owned: ' + owned[upg.id];
+      buyBtn.disabled      = !canAfford;
+      card.classList.toggle('affordable', canAfford);
+    }
+  }
+
+  // ── Float-up +1 text on click ────────────────────────────────────
+  function spawnFloat(clientX, clientY) {
+    const el = document.createElement('div');
+    el.className   = 'float-text';
+    el.textContent = '+1';
+    el.style.left  = (clientX - 12) + 'px';
+    el.style.top   = (clientY - 16) + 'px';
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+
+  // ── Actions ──────────────────────────────────────────────────────
+  document.getElementById('click-btn').addEventListener('click', e => {
+    gold += 1;
+    render();
+    spawnFloat(e.clientX, e.clientY);
+  });
+
+  function buyUpgrade(id) {
+    const upg  = UPGRADES.find(u => u.id === id);
+    const cost = upgradeCost(upg);
+    if (gold < cost) return;
+    gold -= cost;
+    owned[id]++;
+    render();
+    saveGame();
+  }
+
+  // ── Game loop ────────────────────────────────────────────────────
+  let lastSave = Date.now();
+
+  setInterval(() => {
+    const gps = totalGPS();
+    if (gps > 0) gold += gps * (TICK_MS / 1000);
+
+    const now = Date.now();
+    if (now - lastSave >= SAVE_EVERY) {
+      saveGame();
+      lastSave = now;
+    }
+
+    render();
+  }, TICK_MS);
+
+  // ── Init ─────────────────────────────────────────────────────────
+  loadGame();
+  buildShop();
+  render();
+</script>
+</body>
+</html>
